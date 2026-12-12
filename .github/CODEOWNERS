@@ -1,0 +1,17 @@
+# Reference binding: git + GitHub.
+# Designates the human approvers of everything that shapes behaviour.
+# Takes effect only together with a branch ruleset that requires code-owner
+# review and the "memory-check" status check (see bindings/github/README.md).
+# Replace @your-handle with real users or teams.
+
+# Normative memory
+/knowledge/adr/            @your-handle
+/knowledge/rules/          @your-handle
+/knowledge/architecture/   @your-handle
+/knowledge/conventions/    @your-handle
+
+# The entry point, the configuration and the gate itself
+/AGENTS.md                 @your-handle
+/memory.config.yaml        @your-handle
+/grm/                      @your-handle
+/.github/                  @your-handle
