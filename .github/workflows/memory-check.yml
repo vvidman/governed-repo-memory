@@ -23,11 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # actions/checkout initialises a SHA-1 repository and fails on SHA-256
+      # repositories; a plain clone detects the object format by itself.
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" clone -q --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git -c http.extraheader="$auth" fetch -q origin "$REF"
+          git checkout -q --detach "$REF"
+
       # Pin actions to full commit SHAs in production repositories.
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:

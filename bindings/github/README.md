@@ -56,6 +56,9 @@ The files alone do not enforce anything. A repository admin has to set:
   metadata. Prefer a separate bot identity for agents that open pull requests.
 - **Expiry counts from creation**, not from last activity: a long discussion
   without approval still expires. Reopen to continue.
+- **SHA-256 repositories:** `actions/checkout` initialises a SHA-1 repository and
+  fails on them, so the workflows check out with a plain `git clone`, which
+  detects the object format. It works for SHA-1 repositories as well.
 - Actions are referenced by major version for readability; pin them to full
   commit SHAs in production repositories.
 
