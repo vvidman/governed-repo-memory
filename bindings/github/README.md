@@ -25,8 +25,9 @@ The files alone do not enforce anything. A repository admin has to set:
    - *Block force pushes* and *Restrict deletions* (immutable history);
    - keep the bypass list empty, or limited to people who accept that bypassing
      is visible in the audit log.
-2. Replace `@your-handle` in `.github/CODEOWNERS` with real users or teams.
-   `python -m grm validate --binding github` warns while placeholders remain.
+2. Replace the owners in `.github/CODEOWNERS` (this repository's maintainer)
+   with your own users or teams. `python -m grm validate --binding github`
+   warns while the `@your-handle` placeholder remains.
 3. For the scheduled workflow, create a GitHub App (or fine-grained token) with
    contents, pull requests and issues write access, and store its token as the
    `MEMORY_BOT_TOKEN` secret. Pull requests opened with the default
