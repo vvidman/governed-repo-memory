@@ -64,6 +64,8 @@ git commit -am "memory: approve ADRs"    # commit as yourself, not as an agent
   configured agent identities that set `status: approved`.
 - Proposed entries already on the default branch do not expire; only open
   proposal pull requests do.
+- Planned: `grm triage` will sort the backlog by evidence found in the code
+  (supported, contradicted, none) to speed this up; it will not approve.
 
 ## 4. Turn on the gate
 
