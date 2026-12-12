@@ -25,7 +25,7 @@ installs a governed memory into an existing repository and enforces it.
    proposals expire (30 days by default); unanchored rules need reconfirmation
    (about 6 months by default) and are otherwise proposed for invalidation.
 
-The reasoning behind them: [docs/MODEL.md](docs/MODEL.md).
+The reasoning behind them is the conceptual model: [design/model.md](design/model.md).
 
 ## Install into a repository
 
