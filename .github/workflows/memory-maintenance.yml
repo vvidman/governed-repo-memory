@@ -45,7 +45,7 @@ jobs:
           git -c http.extraheader="$auth" clone -q --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
           git -c http.extraheader="$auth" fetch -q origin "$REF"
           git checkout -q --detach "$REF"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install "pyyaml>=6.0"
@@ -73,7 +73,7 @@ jobs:
           git clone -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
           git config http."$GITHUB_SERVER_URL/".extraheader \
             "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install "pyyaml>=6.0"
