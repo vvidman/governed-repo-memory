@@ -18,9 +18,9 @@ permissions:
 jobs:
   memory:
     if: github.event_name != 'schedule'
-    uses: vvidman/governed-repo-memory/.github/workflows/check.yml@v0.2.0
+    uses: vvidman/governed-repo-memory/.github/workflows/check.yml@v0.3.0
     with:
-      grm-version: v0.2.0
+      grm-version: v0.3.0
 
   maintenance:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -28,8 +28,8 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-    uses: vvidman/governed-repo-memory/.github/workflows/maintenance.yml@v0.2.0
+    uses: vvidman/governed-repo-memory/.github/workflows/maintenance.yml@v0.3.0
     with:
-      grm-version: v0.2.0
+      grm-version: v0.3.0
     secrets:
       bot-token: ${{ secrets.MEMORY_BOT_TOKEN }}

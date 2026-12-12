@@ -148,6 +148,34 @@ def cmd_approve(args, config) -> int:
     return 0
 
 
+def cmd_triage(args, config) -> int:
+    from .triage import TriageError, agent_command, render_report, triage
+
+    pending = pending_approval(config, load_all(config), args.category)
+    if args.paths:
+        wanted = {Path(p).resolve() for p in args.paths}
+        pending = [d for d in pending if d.path.resolve() in wanted]
+    if not pending:
+        print("nothing awaits approval")
+        return 0
+    try:
+        argv, timeout = agent_command(config, args.command)
+        results = []
+        for doc in pending:
+            print(f"triaging {doc.rel_path} ...", file=sys.stderr)
+            results.extend(triage(config, [doc], argv, timeout))
+    except TriageError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    report = render_report(results, argv, _today(args.today))
+    if args.report:
+        Path(args.report).write_text(report, encoding="utf-8")
+        print(f"report written to {args.report}")
+    else:
+        print(report)
+    return 0
+
+
 def cmd_config_get(args, config) -> int:
     try:
         value = get_value(config, args.key)
@@ -234,6 +262,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("paths", nargs="*")
     p.add_argument("--category", help="approve every proposed entry of this category")
     p.set_defaults(func=cmd_approve)
+
+    p = sub.add_parser("triage", help="sort entries awaiting approval by evidence in the code "
+                                      "(runs a configurable agent; never approves)")
+    p.add_argument("paths", nargs="*", help="limit to these entries")
+    p.add_argument("--category")
+    p.add_argument("--command", help="agent command (prompt on stdin, JSON on stdout); "
+                                     "overrides triage.command in the config")
+    p.add_argument("--report", help="write the Markdown report to this file")
+    p.add_argument("--today", help=argparse.SUPPRESS)
+    p.set_defaults(func=cmd_triage)
 
     p = sub.add_parser("config-get", help="print a configuration value, e.g. defaults.proposal_expiry_days")
     p.add_argument("key")

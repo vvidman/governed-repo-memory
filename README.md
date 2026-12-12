@@ -8,7 +8,7 @@ pattern. What is still open is trust: who may prescribe behaviour, where a
 claim came from, and what has gone stale. `grm` is a small, versioned CLI that
 installs a governed memory into an existing repository and enforces it.
 
-> **Status: v0.2.** Entry level of the model: enforced change control,
+> **Status: v0.3.** Entry level of the model: enforced change control,
 > provenance in front matter, instruction/data separation, expiry and
 > reconfirmation. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -30,7 +30,7 @@ The reasoning behind them: [docs/MODEL.md](docs/MODEL.md).
 ## Install into a repository
 
 ```sh
-pipx install git+https://github.com/vvidman/governed-repo-memory@v0.2.0
+pipx install git+https://github.com/vvidman/governed-repo-memory@v0.3.0
 cd your-repo
 grm init --dry-run --owner @you     # see the plan
 grm init --owner @you               # apply it
@@ -64,6 +64,7 @@ Then turn on the gate on the platform: [docs/binding-github.md](docs/binding-git
 grm index          # regenerate indexes after editing entries
 grm validate       # schema, categories, index freshness
 grm review         # normative entries awaiting approval
+grm triage --report triage.md        # evidence from the code, via an agent of your choice
 grm approve --category conventions   # humans only, in a reviewed pull request
 grm instructions   # what counts as an instruction today
 ```
