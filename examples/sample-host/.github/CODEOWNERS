@@ -1,0 +1,12 @@
+# grm:begin (managed by grm init; edit outside this block)
+# Human approvers of everything that shapes agent behaviour (governed repo memory).
+# Takes effect only with a branch ruleset that requires code-owner review.
+/knowledge/adr/ @vvidman
+/knowledge/rules/ @vvidman
+/knowledge/architecture/ @vvidman
+/knowledge/conventions/ @vvidman
+/AGENTS.md @vvidman
+/knowledge/memory.config.yaml @vvidman
+/.github/workflows/grm.yml @vvidman
+/.github/CODEOWNERS @vvidman
+# grm:end

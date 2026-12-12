@@ -1,0 +1,84 @@
+# Governed repo memory configuration. Reference: docs/COMPATIBILITY.md and
+# https://github.com/vvidman/governed-repo-memory
+# normative: true -> instructions under change control; false -> data.
+# priority resolves conflicts between normative categories (lower wins).
+# agent_identities: commit authors ("Name <email>", only * is a wildcard)
+# that may not set status: approved or remove invalid_from.
+schema: 1
+categories:
+  adr:
+    normative: true
+    priority: 1
+    description: Architecture decision records. Authoritative for structural decisions.
+    triggers:
+    - architecture
+    - decision
+    - pattern
+    - structure
+    - why
+    - approach
+  rules:
+    normative: true
+    priority: 2
+    description: Business and domain rules that code must obey.
+    triggers:
+    - rule
+    - invariant
+    - business logic
+    - validation
+    - policy
+  architecture:
+    normative: true
+    priority: 3
+    description: Design principles and how they apply in this repository.
+    triggers:
+    - principle
+    - design
+    - layer
+    - dependency
+    - boundary
+  conventions:
+    normative: true
+    priority: 4
+    description: Coding, naming, testing and writing conventions.
+    triggers:
+    - code
+    - style
+    - lint
+    - format
+    - naming
+    - test
+    - convention
+  domain:
+    normative: false
+    description: Domain concepts and context (descriptive; rules go to `rules`).
+    triggers:
+    - feature
+    - entity
+    - concept
+    - domain
+    - glossary
+  toolchain:
+    normative: false
+    description: Build, CI and tooling how-tos.
+    triggers:
+    - build
+    - deploy
+    - ci
+    - pipeline
+    - tooling
+    - setup
+  specs:
+    normative: false
+    description: Feature specifications, consumed during implementation only.
+    triggers:
+    - spec
+    - requirement
+    - scope
+    - implement
+defaults:
+  proposal_expiry_days: 30
+  reconfirm_after_days: 182
+agent_identities:
+- '*[bot]*'
+proposal_label: memory-proposal

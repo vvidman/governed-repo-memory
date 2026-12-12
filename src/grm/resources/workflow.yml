@@ -1,0 +1,35 @@
+# Governed repo memory: gate and scheduled maintenance.
+# Created by `grm init`; the logic lives in the pinned reusable workflows.
+# Make "memory / memory-check" a required status check in the branch ruleset.
+name: grm
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [@@default_branch@@]
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  memory:
+    if: github.event_name != 'schedule'
+    uses: vvidman/governed-repo-memory/.github/workflows/check.yml@@@version@@
+    with:
+      grm-version: @@version@@
+
+  maintenance:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    uses: vvidman/governed-repo-memory/.github/workflows/maintenance.yml@@@version@@
+    with:
+      grm-version: @@version@@
+    secrets:
+      bot-token: ${{ secrets.MEMORY_BOT_TOKEN }}

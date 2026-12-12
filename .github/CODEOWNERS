@@ -1,18 +1,2 @@
-# Reference binding: git + GitHub.
-# Designates the human approvers of everything that shapes behaviour.
-# Takes effect only together with a branch ruleset that requires code-owner
-# review and the "memory-check" status check (see bindings/github/README.md).
-# Owners below are this repository's maintainer. When you adopt the template,
-# replace them with your own users or teams.
-
-# Normative memory
-/knowledge/adr/            @vvidman
-/knowledge/rules/          @vvidman
-/knowledge/architecture/   @vvidman
-/knowledge/conventions/    @vvidman
-
-# The entry point, the configuration and the gate itself
-/AGENTS.md                 @vvidman
-/memory.config.yaml        @vvidman
-/grm/                      @vvidman
-/.github/                  @vvidman
+# Maintainer of the grm tool, its reusable workflows and docs.
+* @vvidman

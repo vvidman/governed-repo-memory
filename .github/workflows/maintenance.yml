@@ -1,0 +1,108 @@
+# Reusable workflow: the scheduled processor.
+#  - expire: closes memory proposals not approved within the expiry period (fail-closed).
+#  - reconfirm: opens or updates one pull request that proposes invalidating
+#    normative entries whose reconfirmation is overdue. Humans decide in review.
+#
+# Pass a GitHub App installation token or fine-grained token as `bot-token`
+# (contents, pull requests, issues: write). Pull requests opened with the
+# default GITHUB_TOKEN do not trigger other workflows, so the required check
+# would never run on them. The bot's commit identity must match
+# agent_identities in memory.config.yaml.
+name: memory-maintenance
+
+on:
+  workflow_call:
+    inputs:
+      grm-version:
+        required: true
+        type: string
+      root:
+        required: false
+        type: string
+        default: ""
+    secrets:
+      bot-token:
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+env:
+  GH_TOKEN: ${{ secrets.bot-token || github.token }}
+  ROOT: ${{ inputs.root }}
+  BRANCH: memory/reconfirm-batch
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" clone -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install grm
+        env:
+          VERSION: ${{ inputs.grm-version }}
+        run: pip install "git+https://github.com/vvidman/governed-repo-memory@${VERSION}"
+      - name: Close expired proposals
+        run: |
+          set -euo pipefail
+          days=$(grm ${ROOT:+--root "$ROOT"} config-get defaults.proposal_expiry_days)
+          label=$(grm ${ROOT:+--root "$ROOT"} config-get proposal_label)
+          cutoff=$(date -u -d "-${days} days" +%Y-%m-%dT%H:%M:%SZ)
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open --label "$label" \
+            --limit 500 --json number,createdAt \
+            --jq ".[] | select(.createdAt < \"$cutoff\") | .number" |
+          while read -r pr; do
+            gh pr close "$pr" --repo "$GITHUB_REPOSITORY" --comment \
+              "Expired: not approved within ${days} days. Nothing was merged; reopen or propose again if still relevant."
+          done
+
+  reconfirm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout (with push credentials)
+        run: |
+          set -euo pipefail
+          git clone -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git config http."$GITHUB_SERVER_URL/".extraheader \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install grm
+        env:
+          VERSION: ${{ inputs.grm-version }}
+        run: pip install "git+https://github.com/vvidman/governed-repo-memory@${VERSION}"
+      - name: Propose invalidation of overdue entries
+        run: |
+          set -euo pipefail
+          grm ${ROOT:+--root "$ROOT"} reconfirm --apply --report "$RUNNER_TEMP/body.md"
+          if git diff --quiet; then
+            echo "Nothing to reconfirm."
+            exit 0
+          fi
+          label=$(grm ${ROOT:+--root "$ROOT"} config-get proposal_label)
+          base=$(git rev-parse --abbrev-ref HEAD)
+          git config user.name "memory-maintenance[bot]"
+          git config user.email "memory-maintenance[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -qam "memory: propose invalidation of unconfirmed entries"
+          git push -q --force origin "$BRANCH"
+          gh label create "$label" --repo "$GITHUB_REPOSITORY" --force \
+            --description "Memory proposal awaiting human approval"
+          if [ -n "$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base "$base" \
+              --title "memory: reconfirm or retire overdue entries" \
+              --body-file "$RUNNER_TEMP/body.md" --label "$label"
+          fi

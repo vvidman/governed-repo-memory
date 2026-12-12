@@ -1,0 +1,7 @@
+# Human approvers of everything that shapes agent behaviour (governed repo memory).
+# Takes effect only with a branch ruleset that requires code-owner review.
+@@normative_lines@@
+/AGENTS.md @@owners@@
+/@@root@@/memory.config.yaml @@owners@@
+/.github/workflows/grm.yml @@owners@@
+/@@codeowners_path@@ @@owners@@
