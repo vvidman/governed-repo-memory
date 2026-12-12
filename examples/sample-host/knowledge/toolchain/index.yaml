@@ -10,6 +10,7 @@ documents:
   - validate
   - index
   - review
+  - triage
   - approve
   - reconfirm
   - instructions

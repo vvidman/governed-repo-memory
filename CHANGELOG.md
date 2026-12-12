@@ -2,6 +2,14 @@
 
 All notable changes. Versioning rules: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
+## 0.3.0
+
+- **Added** `grm triage`: runs a configurable agent command per proposed
+  normative entry, verifies the cited code locations, and writes a report
+  (contradicted, supported, no evidence, not triaged) with suggested anchors.
+  It never edits or approves entries. New optional config section `triage`
+  (`command`, `timeout_seconds`); schema unchanged.
+
 ## 0.2.0
 
 From template repository to installable CLI.

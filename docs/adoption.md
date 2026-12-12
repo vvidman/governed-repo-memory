@@ -64,8 +64,33 @@ git commit -am "memory: approve ADRs"    # commit as yourself, not as an agent
   configured agent identities that set `status: approved`.
 - Proposed entries already on the default branch do not expire; only open
   proposal pull requests do.
-- Planned: `grm triage` will sort the backlog by evidence found in the code
-  (supported, contradicted, none) to speed this up; it will not approve.
+
+### Triage: let an agent collect the evidence
+
+`grm triage` sorts the backlog by what the code shows. It runs an agent
+command of your choice once per proposed entry, checks every code location the
+agent cites, and writes a report: **contradicted** (start here), **supported**
+(with locations and suggested anchors), **no evidence**, and entries the agent
+could not handle. It never edits an entry and never approves.
+
+```sh
+grm triage --category adr --report triage.md
+```
+
+Configure the agent once in `memory.config.yaml`:
+
+```yaml
+triage:
+  command: ["your-agent", "--non-interactive"]   # prompt on stdin, one JSON object on stdout
+  timeout_seconds: 600
+```
+
+Any command works if it reads the prompt from stdin and prints the JSON
+described in the prompt. Give it read-only permissions where the agent allows
+it. Code shows how things are, not how they should be: a supported entry may
+still describe a bad practice, so read the evidence before `grm approve`.
+A verdict without at least one location that exists is downgraded to *no
+evidence*.
 
 ## 4. Turn on the gate
 
