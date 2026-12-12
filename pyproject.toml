@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "governed-repo-memory"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Control layer for repo-based shared memory of humans and AI agents"
 readme = "README.md"
 license = "MIT"
@@ -14,11 +14,20 @@ dependencies = ["pyyaml>=6.0"]
 [project.optional-dependencies]
 test = ["pytest>=8"]
 
+[project.urls]
+Source = "https://github.com/vvidman/governed-repo-memory"
+
 [project.scripts]
 grm = "grm.cli:main"
 
-[tool.setuptools]
-packages = ["grm", "grm.bindings"]
+[tool.setuptools.dynamic]
+version = { attr = "grm.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+grm = ["resources/*", "resources/categories/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

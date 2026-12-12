@@ -6,8 +6,7 @@ from pathlib import Path
 import pytest
 
 CONFIG = """\
-version: 1
-root: knowledge
+schema: 1
 categories:
   conventions:
     normative: true
@@ -77,7 +76,7 @@ class Repo:
 @pytest.fixture
 def repo(tmp_path: Path) -> Repo:
     r = Repo(tmp_path)
-    r.write("memory.config.yaml", CONFIG)
+    r.write("knowledge/memory.config.yaml", CONFIG)
     for cat in ("conventions", "adr", "domain"):
         (tmp_path / "knowledge" / cat).mkdir(parents=True)
     return r

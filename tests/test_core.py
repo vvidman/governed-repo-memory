@@ -41,10 +41,31 @@ def test_invalid_values(repo):
     assert "c.md: category 'conventions' does not match folder 'domain'" in errors
 
 
-def test_proposed_normative_entry_fails(repo):
+def test_proposed_normative_entry_is_pending_not_active(repo):
     repo.write("knowledge/conventions/a.md", entry("conventions", status="proposed"))
-    errors = "\n".join(_validate(repo).errors)
-    assert "human approver sets status: approved" in errors
+    report = _validate(repo)
+    assert report.ok
+    assert any("await" in w and "human approval" in w for w in report.warnings)
+    config = repo.config()
+    assert active_instructions(config, load_all(config), date(2026, 7, 1)) == []
+
+
+def test_review_and_approve(repo, capsys):
+    from grm.cli import main
+
+    repo.write("knowledge/conventions/a.md", entry("conventions", status="proposed"))
+    repo.write("knowledge/adr/b.md", entry("adr", status="proposed"))
+    root = str(repo.root)
+    assert main(["--repo", root, "index"]) == 0
+    assert main(["--repo", root, "review"]) == 0
+    out = capsys.readouterr().out
+    assert out.index("adr (1)") < out.index("conventions (1)")
+    assert main(["--repo", root, "approve", "--category", "conventions"]) == 0
+    text = (repo.root / "knowledge/conventions/a.md").read_text()
+    assert "status: approved" in text and "status: proposed" not in text
+    assert "status: proposed" in (repo.root / "knowledge/adr/b.md").read_text()
+    assert main(["--repo", root, "validate"]) == 0  # indexes were refreshed
+    assert main(["--repo", root, "approve", str(repo.root / "knowledge/conventions/a.md")]) == 1
 
 
 def test_normative_entry_needs_status(repo):
@@ -144,3 +165,36 @@ def test_cli_end_to_end(repo, capsys):
     assert main(["--repo", root, "validate"]) == 0
     assert main(["--repo", root, "config-get", "defaults.proposal_expiry_days"]) == 0
     assert capsys.readouterr().out.strip().endswith("30")
+
+
+def test_newer_schema_is_refused(repo):
+    import pytest
+
+    from grm.config import ConfigError, load_config
+
+    path = repo.root / "knowledge/memory.config.yaml"
+    path.write_text(path.read_text().replace("schema: 1", "schema: 99"))
+    with pytest.raises(ConfigError, match="newer than this grm supports"):
+        load_config(repo.root)
+
+
+def test_v01_layout_still_loads(tmp_path):
+    from conftest import CONFIG
+
+    from grm.config import load_config
+
+    (tmp_path / "memory.config.yaml").write_text(
+        CONFIG.replace("schema: 1", "version: 1\nroot: knowledge"))
+    (tmp_path / "knowledge/conventions").mkdir(parents=True)
+    config = load_config(tmp_path)
+    assert config.root == "knowledge" and config.schema == 1
+
+
+def test_extra_keys_and_ignore(repo):
+    path = repo.root / "knowledge/memory.config.yaml"
+    path.write_text(path.read_text() + "extra_keys: [topic]\nignore: ['domain/skip-*.md']\n")
+    repo.write("knowledge/domain/a.md", entry("domain", status=None, extra="topic: x"))
+    repo.write("knowledge/domain/skip-me.md", "no front matter")
+    repo.write("knowledge/domain/_pending/draft.md", "no front matter")
+    report = _validate(repo)
+    assert report.ok and report.warnings == []

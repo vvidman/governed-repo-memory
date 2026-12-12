@@ -1,0 +1,62 @@
+# Reusable workflow: the synchronous gate (capability 4 of the model).
+# Host repositories call it from the thin .github/workflows/grm.yml that
+# `grm init` creates; the check then appears as "memory / memory-check".
+name: memory-check
+
+on:
+  workflow_call:
+    inputs:
+      grm-version:
+        description: "Tag or commit of governed-repo-memory to install"
+        required: true
+        type: string
+      root:
+        description: "Memory folder (default: auto-detected)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  memory-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # actions/checkout initialises a SHA-1 repository and fails on SHA-256
+      # repositories; a plain clone detects the object format by itself.
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" clone -q --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git -c http.extraheader="$auth" fetch -q origin "$REF"
+          git checkout -q --detach "$REF"
+
+      # Pin actions to full commit SHAs in production repositories.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install grm ${{ inputs.grm-version }}
+        env:
+          VERSION: ${{ inputs.grm-version }}
+        run: pip install "git+https://github.com/vvidman/governed-repo-memory@${VERSION}"
+
+      - name: Validate change (pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          ROOT: ${{ inputs.root }}
+        run: grm ${ROOT:+--root "$ROOT"} validate --binding github --base "$BASE" --head "$HEAD"
+
+      - name: Validate tree
+        if: github.event_name != 'pull_request'
+        env:
+          ROOT: ${{ inputs.root }}
+        run: grm ${ROOT:+--root "$ROOT"} validate --binding github

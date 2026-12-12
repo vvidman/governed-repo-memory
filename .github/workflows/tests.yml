@@ -1,4 +1,4 @@
-# Tests of the template's own tooling. Not needed in repositories that only use it.
+# CI of the grm tool itself.
 name: tests
 
 on:
@@ -17,8 +17,7 @@ jobs:
       matrix:
         python-version: ["3.10", "3.13"]
     steps:
-      # actions/checkout initialises a SHA-1 repository and fails on SHA-256
-      # repositories; a plain clone detects the object format by itself.
+      # actions/checkout cannot fetch from SHA-256 repositories (this one is).
       - name: Checkout
         env:
           TOKEN: ${{ github.token }}
@@ -34,3 +33,5 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
       - run: python -m pytest -q
+      - name: Example host validates
+        run: grm --repo examples/sample-host validate --binding github
