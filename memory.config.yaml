@@ -1,0 +1,60 @@
+# Governed repo memory: configuration.
+# The model fixes the mechanisms; the numbers below are template defaults.
+version: 1
+
+# Folder that holds the memory. Change it here only; tooling reads it from this file.
+root: knowledge
+
+# Categories. `normative: true` means the content prescribes behaviour:
+# it is an instruction source, lives under change control, and needs human approval.
+# Everything else is descriptive data. `priority` resolves conflicts between
+# normative categories (lower number wins).
+categories:
+  adr:
+    normative: true
+    priority: 1
+    description: Architecture decision records. Authoritative for structural decisions.
+    triggers: [architecture, decision, pattern, structure, why, approach]
+  rules:
+    normative: true
+    priority: 2
+    description: Business and domain rules that code must obey.
+    triggers: [rule, invariant, business logic, validation, policy]
+  architecture:
+    normative: true
+    priority: 3
+    description: Design principles and how they apply in this repository.
+    triggers: [principle, design, layer, dependency, boundary]
+  conventions:
+    normative: true
+    priority: 4
+    description: Coding, naming, testing and writing conventions.
+    triggers: [code, style, lint, format, naming, test, convention]
+  domain:
+    normative: false
+    description: Domain concepts and context (descriptive; rules go to `rules`).
+    triggers: [feature, entity, concept, domain, glossary]
+  toolchain:
+    normative: false
+    description: Build, CI and tooling how-tos.
+    triggers: [build, deploy, ci, pipeline, tooling, setup]
+  specs:
+    normative: false
+    description: Feature specifications, consumed during implementation only.
+    triggers: [spec, requirement, scope, implement]
+
+defaults:
+  # Unapproved proposals expire (fail-closed) after this many days.
+  proposal_expiry_days: 30
+  # Normative entries without anchors need human reconfirmation after this many days.
+  # A file may override it with `reconfirm_after_days` in its front matter.
+  reconfirm_after_days: 182
+
+# Commit author identities that belong to agents or bots, matched against
+# "Name <email>" (case-insensitive; only `*` is a wildcard). Used for defence
+# in depth only: the gate itself is the required human review, see bindings/github/README.md.
+agent_identities:
+  - "*[bot]*"
+
+# Label that marks a pull request as a memory proposal (used by the binding).
+proposal_label: memory-proposal
